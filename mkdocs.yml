@@ -1,0 +1,93 @@
+site_name: SpotCV
+site_description: 사진 한 장으로 물건을 등록해서 찾는 범용 인식 라이브러리
+repo_url: https://github.com/HSU-LEE/SpotCV
+repo_name: HSU-LEE/SpotCV
+docs_dir: docs
+exclude_docs: |
+  build_api.py
+
+theme:
+  name: material
+  language: ko
+  font: false                   # 글꼴을 밖에서 받아 오지 않아요. 한글은 컴퓨터의 글꼴로 보여요.
+  icon:
+    logo: material/eye-outline
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: 어둡게 보기
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: 밝게 보기
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+plugins:
+  - search:
+      lang:
+        - ko
+        - en
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower           # 기본 slugify는 한글을 지워서 제목의 주소가 _1, _2가 돼요.
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+nav:
+  - 처음: index.md
+  - 빠른 시작: quickstart.md
+  - 안내:
+      - 찾기:
+          - 물건 등록해서 찾기: guide/recognize.md
+          - 색, 도형, 선: guide/colors-shapes-lines.md
+          - 코드와 마커: guide/codes-markers.md
+          - 움직임: guide/motion.md
+          - 본 그림 찾기: guide/template.md
+          - 결과 다루기: guide/results.md
+      - 영상:
+          - 영상과 추적: guide/video-tracking.md
+          - 세고 재기: guide/analytics.md
+      - 그림과 좌표:
+          - 두 그림 맞추기: guide/matching.md
+          - 카메라와 좌표: guide/geometry.md
+          - 그림 검색: guide/search.md
+          - 보정과 화질: guide/enhance-quality.md
+      - 확인하기:
+          - 성적 매기기: guide/evaluate.md
+          - 터미널에서 쓰기: guide/cli.md
+  - 직접 만든 인식기 더하기: plugins.md
+  - 자주 묻는 것: faq.md
+  - 측정 결과: benchmarks.md
+  - API:
+      - 기본: api/core.md
+      - 등록해서 찾기: api/recognize.md
+      - 등록 없이 찾기: api/detectors.md
+      - 두 그림 맞추기: api/features.md
+      - 카메라와 좌표: api/geometry.md
+      - 추적과 분석: api/track.md
+      - 그림 검색: api/search.md
+      - 보정과 화질: api/enhance.md
+      - 평가 지표: api/metrics.md
+      - 예제 그림: api/datasets.md
+      - 입력과 그리기: api/io.md

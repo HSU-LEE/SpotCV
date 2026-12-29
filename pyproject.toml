@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spotcv"
+description = "사진 한 장으로 물건을 등록해서 찾고 따라가는 범용 인식 모듈. 학습도 GPU도 필요 없어요."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+keywords = ["computer-vision", "object-recognition", "object-detection", "tracking", "opencv", "few-shot"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Natural Language :: Korean",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
+dynamic = ["version"]
+dependencies = ["numpy>=1.24", "opencv-python>=4.7"]
+
+[project.optional-dependencies]
+korean = ["pillow"]     # 그림 위에 한글 이름을 쓸 때
+dev = ["pytest>=7", "pytest-xdist", "pillow"]
+
+[project.urls]
+Homepage = "https://github.com/HSU-LEE/SpotCV"
+Documentation = "https://github.com/HSU-LEE/SpotCV/tree/main/docs"
+Issues = "https://github.com/HSU-LEE/SpotCV/issues"
+
+[project.scripts]
+spotcv = "spotcv.cli:main"
+
+[tool.setuptools]
+packages = ["spotcv", "spotcv.detectors", "spotcv.recognize"]
+
+[tool.setuptools.dynamic]
+version = { attr = "spotcv.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests", "benchmarks"]
