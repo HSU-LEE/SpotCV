@@ -64,14 +64,19 @@ def main(argv=None) -> int:
         except _Usage as e:
             print(f"잘못 쓴 명령: {e}\n도움말: spotcv {args.command} --help", file=sys.stderr)
             return 2
-        except BrokenPipeError:         # "| head"처럼 읽는 쪽이 먼저 끝난 것. 오류가 아니에요.
-            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())      # 파이썬이 끝나면서 다시 쓰다 불평하지 않게
-            return 0
         except (SpotCVError, OSError) as e:
+            if _reader_left(e):         # "| head"처럼 읽는 쪽이 먼저 끝난 것. 오류가 아니에요.
+                os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())      # 파이썬이 끝나면서 다시 쓰다 불평하지 않게
+                return 0
             print(f"오류: {e}", file=sys.stderr)
             return 1
         except KeyboardInterrupt:
             return 130
+
+
+def _reader_left(error):
+    """받는 쪽이 닫힌 표준 출력에 쓰다 난 오류인지. 윈도우는 BrokenPipeError 대신 EINVAL을 내요."""
+    return isinstance(error, BrokenPipeError) or (os.name == "nt" and isinstance(error, OSError) and error.errno == errno.EINVAL and error.filename is None)
 
 
 class _Usage(Exception):

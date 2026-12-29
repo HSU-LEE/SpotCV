@@ -154,17 +154,26 @@ def replace_file(path, data: bytes) -> None:
             f.write(data)
             f.flush()
             os.fsync(f.fileno())        # 전원이 갑자기 꺼져도 빈 파일이 되지 않게
-        for left in reversed(range(20)):
-            try:
-                os.replace(temporary, path)
-                break
-            except PermissionError:     # 윈도우에서는 누가 읽는 동안 바꿀 수 없어요.
-                if os.name != "nt" or not left:
-                    raise
-                time.sleep(0.05)
+        _when_free(lambda: os.replace(temporary, path))
     except BaseException:
         temporary.unlink(missing_ok=True)
         raise
+
+
+def read_file(path) -> bytes:
+    """replace_file()로 쓰는 파일을 읽어요. 다른 프로그램이 바꾸는 중이면 끝나기를 기다려요."""
+    return path.read_bytes() if path.is_dir() else _when_free(path.read_bytes)
+
+
+def _when_free(job):
+    """윈도우에서는 누가 읽는 동안 바꿀 수 없고, 바꾸는 동안 읽을 수 없어요. 1초까지 다시 해 봐요."""
+    for left in reversed(range(20)):
+        try:
+            return job()
+        except PermissionError:
+            if os.name != "nt" or not left:
+                raise
+            time.sleep(0.05)
 
 
 def fit_within(image, side: int):

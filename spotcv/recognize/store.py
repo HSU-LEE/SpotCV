@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from ..errors import SpotCVError, StoreError
-from ..image import read, replace_file, write
+from ..image import read, read_file, replace_file, write
 from .base import View
 
 FILE = "spotcv.json"
@@ -69,7 +69,7 @@ def load(folder) -> dict[str, list[View]]:
 
 def _read(path) -> bytes:
     try:
-        return path.read_bytes()
+        return read_file(path)
     except (FileNotFoundError, NotADirectoryError) as e:
         raise StoreError(f"등록 자료가 없습니다: {path}. 먼저 물건을 등록하고 저장하세요") from e
     except OSError as e:
@@ -127,7 +127,7 @@ def _view(folder, row):
 def _files_of(path):
     """목록에 적힌 그림의 이름들"""
     try:
-        return {Path(v[k]).name for t in json.loads(path.read_bytes())["things"] for v in t["views"] for k in ("image", "mask")}
+        return {Path(v[k]).name for t in json.loads(read_file(path))["things"] for v in t["views"] for k in ("image", "mask")}
     except BROKEN:
         return set()
 

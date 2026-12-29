@@ -23,7 +23,7 @@ import cv2
 import numpy as np
 
 from .errors import ImageError, StoreError
-from .image import as_bgr, fit_within, replace_file
+from .image import as_bgr, fit_within, read_file, replace_file
 
 __all__ = ["Hit", "phash", "similarity", "ImageIndex"]
 
@@ -498,7 +498,7 @@ class ImageIndex:
         """
         folder, index = Path(folder), cls()
         try:
-            info = json.loads((folder / "index.json").read_bytes().decode("utf-8", "surrogatepass"))     # UTF-8이 아닌 옛 파일 이름도 key예요.
+            info = json.loads(read_file(folder / "index.json").decode("utf-8", "surrogatepass"))     # UTF-8이 아닌 옛 파일 이름도 key예요.
             if info["version"] != VERSION:
                 raise StoreError(f"이 버전에서 읽을 수 없는 그림 목록입니다: {folder} (version {info['version']})")
             keys, name = list(info["keys"]), info["data"]
